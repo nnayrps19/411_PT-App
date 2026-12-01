@@ -8,6 +8,8 @@ import SwiftData
 
 struct ExerciseDetailView: View {
     
+    @State private var showingAssign = false
+    
     let exercise: WgerExercise
     
     var body: some View {
@@ -25,6 +27,12 @@ struct ExerciseDetailView: View {
             }
         }
         .navigationTitle(exercise.englishName)
+        .toolbar {
+            Button("Assign") {
+                showingAssign = true
+            }
+        }
+        .sheet(isPresented: $showingAssign) { AssignExerciseView(exercise: exercise)}
     }
 }
 
