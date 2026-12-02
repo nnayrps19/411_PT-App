@@ -18,6 +18,18 @@ class AssignedExercise {
     var therapistNote: String?
     var lastCompleted: Date?
     var patient: Patient?
+    var isDoneToday: Bool {
+        if let lastCompleted {
+            return Calendar.current.isDateInToday(lastCompleted)
+        }
+        return false
+    }
+    var prescription: String {
+        if let holdSeconds {
+            return "\(sets) sets x \(holdSeconds)s hold"
+        }
+        return "\(sets) sets x \(reps) reps"
+    }
     
     init(wgerID: Int, name: String, sets: Int, reps: Int, holdSeconds: Int?, therapistNote: String?, patient: Patient?){
         self.wgerID = wgerID
