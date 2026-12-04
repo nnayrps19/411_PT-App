@@ -16,13 +16,16 @@ struct ScheduleView: View {
     
     var body: some View{
         NavigationStack {
-            List(appointments) {appointment in
-                VStack(alignment: .leading){
-                    Text(appointment.date.formatted(date: .abbreviated, time: .shortened))
-                        .font(.headline)
-                    Text(appointment.patient?.name ?? "No Patient")
-                        .foregroundStyle(.secondary)
+            List {
+                ForEach(appointments) {appointment in
+                    VStack(alignment: .leading){
+                        Text(appointment.date.formatted(date: .abbreviated, time: .shortened))
+                            .font(.headline)
+                        Text(appointment.patient?.name ?? "No Patient")
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .onDelete(perform: deleteAppointments)
             }
             .navigationTitle("Appointments")
             .toolbar {
@@ -35,7 +38,13 @@ struct ScheduleView: View {
             }
         }
     }
+    private func deleteAppointments(at offsets: IndexSet) {
+        for index in offsets {
+            modelContext.delete(appointments[index])
+        }
+    }
 }
+
 
 
 #Preview {

@@ -11,27 +11,27 @@ import SwiftData
 struct TodayView: View {
     @Query(sort: \Patient.name) private var patients: [Patient]
     @State private var selectedPatient: Patient?
-
-var body: some View{
-    NavigationStack {
-        List {
-            Section {
-                Picker("Patient", selection: $selectedPatient){
-                    Text("Select a Patient").tag(nil as Patient?)
-                    ForEach(patients) {
-                        patient in Text(patient.name).tag(patient as Patient?)
+    
+    var body: some View{
+        NavigationStack {
+            List {
+                Section {
+                    Picker("Patient", selection: $selectedPatient){
+                        Text("Select a Patient").tag(nil as Patient?)
+                        ForEach(patients) {
+                            patient in Text(patient.name).tag(patient as Patient?)
+                        }
                     }
                 }
-            }
-            if let selectedPatient {
-                Section("Home Exercises") {
-                    ForEach(selectedPatient.assignedExercises){ exercise in
-                        ExerciseCheckRow(exercise: exercise)
+                if let selectedPatient {
+                    Section("Home Exercises") {
+                        ForEach(selectedPatient.assignedExercises){ exercise in
+                            ExerciseCheckRow(exercise: exercise)
                         }
                     }
                 }
             }
-        .navigationTitle("Today")
+            .navigationTitle("Today")
         }
     }
 }

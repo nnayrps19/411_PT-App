@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-
+    
     @AppStorage("appearance") private var appearance: AppearanceMode = .system
     
     var body: some View{
