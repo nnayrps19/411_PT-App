@@ -24,6 +24,27 @@ struct TodayView: View {
                     }
                 }
                 if let selectedPatient {
+                    
+                    let total = selectedPatient.assignedExercises.count
+                    
+                    if total > 0 {
+                        Section("Today's progress") {
+                            
+                            let done = doneCount(for: selectedPatient)
+                            
+                            
+                            ProgressView(value: Double(done), total: Double(total)){
+                                Text("\(done) of \(total) done today")
+                            }
+                            .tint(.green)
+                            
+                            if done == total {
+                                Label("All done for today!", systemImage: "checkmark.seal.fill")
+                                    .foregroundStyle(.green)
+                            }
+                        }
+                    }
+                    
                     Section("Home Exercises") {
                         ForEach(selectedPatient.assignedExercises){ exercise in
                             ExerciseCheckRow(exercise: exercise)
@@ -33,6 +54,9 @@ struct TodayView: View {
             }
             .navigationTitle("Today")
         }
+    }
+    private func doneCount(for patient: Patient) -> Int {
+        patient.assignedExercises.filter { $0.isDoneToday}.count
     }
 }
 
