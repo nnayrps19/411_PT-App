@@ -8,8 +8,21 @@
 import SwiftUI
 
 struct SettingsView: View {
+
+    @AppStorage("appearance") private var appearance: AppearanceMode = .system
+    
     var body: some View{
-        Text("Settings View")
+        NavigationStack{
+            Form {
+                Picker("Appearance", selection: $appearance){
+                    ForEach(AppearanceMode.allCases) {
+                        mode in Text(mode.rawValue).tag(mode)
+                    }
+                    .pickerStyle(.segmented)
+                }
+            }
+            .navigationTitle("Settings")
+        }
     }
 }
 

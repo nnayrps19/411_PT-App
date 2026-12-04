@@ -7,6 +7,7 @@ struct ContentView: View {
     
     @Environment(\.modelContext) private var modelContext
     @Query private var patients: [Patient]
+    @AppStorage("appearance") private var appearance: AppearanceMode = .system
     
     var body: some View{
         TabView {
@@ -22,6 +23,8 @@ struct ContentView: View {
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape")}
         }
+        .preferredColorScheme(appearance.colorScheme)
+        
         .task {
             if patients.isEmpty {
                 let first = Patient(name: "Raul Cruz", focusArea: "Shoulder")
