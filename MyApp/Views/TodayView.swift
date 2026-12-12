@@ -12,51 +12,107 @@ struct TodayView: View {
     @Query(sort: \Patient.name) private var patients: [Patient]
     @State private var selectedPatient: Patient?
     
-    var body: some View{
+    var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Picker("Patient", selection: $selectedPatient){
-                        Text("Select a Patient").tag(nil as Patient?)
-                        ForEach(patients) {
-                            patient in Text(patient.name).tag(patient as Patient?)
-                        }
-                    }
-                }
-                if let selectedPatient {
-                    
-                    let total = selectedPatient.assignedExercises.count
-                    
-                    if total > 0 {
-                        Section("Today's progress") {
-                            
-                            let done = doneCount(for: selectedPatient)
-                            
-                            
-                            ProgressView(value: Double(done), total: Double(total)){
-                                Text("\(done) of \(total) done today")
-                            }
-                            .tint(.green)
-                            
-                            if done == total {
-                                Label("All done for today!", systemImage: "checkmark.seal.fill")
-                                    .foregroundStyle(.green)
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Patient picker card
+                    HStack {
+                        Label("Patient", systemImage: "person.fill")
+                            .font(.headline)
+                        Spacer()
+                        Picker("Patient", selection: $selectedPatient) {
+                            Text("Select a Patient").tag(nil as Patient?)
+                            ForEach(patients) { patient in
+                                Text(patient.name).tag(patient as Patient?)
                             }
                         }
+                        .pickerStyle(.menu)
                     }
+                    .cardStyle()
                     
-                    Section("Home Exercises") {
-                        ForEach(selectedPatient.assignedExercises){ exercise in
+                    if let selectedPatient {
+                        let total = selectedPatient.assignedExercises.count
+                        
+                        ProgressHeader(patient: selectedPatient,
+                                       done: doneCount(for: selectedPatient),
+                                       total: total)
+                        
+                        Text("Home Exercises")
+                            .font(.title3.bold())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        
+                        if total == 0 {
+                            Text("No exercises assigned yet. Find one in the Exercise Library.")
+                                .foregroundStyle(.secondary)
+                                .cardStyle()
+                        }
+                        
+                        ForEach(selectedPatient.assignedExercises) { exercise in
                             ExerciseCheckRow(exercise: exercise)
                         }
+                    } else {
+                        ContentUnavailableView("Choose a patient",
+                                               systemImage: "person.crop.circle",
+                                               description: Text("Select a patient above to see their home exercises."))
+                        .padding(.top, 40)
                     }
                 }
             }
-            .navigationTitle("Today")
+            .padding()
         }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Today")
     }
     private func doneCount(for patient: Patient) -> Int {
-        patient.assignedExercises.filter { $0.isDoneToday}.count
+        patient.assignedExercises.filter { $0.isDoneToday }.count
+    }
+}
+
+//Gradient header with a circular progress ring
+struct ProgressHeader: View {
+    let patient: Patient
+    let done: Int
+    let total: Int
+    
+    private var progress: Double {
+        total == 0 ? 0: Double(done) / Double(total)
+    }
+    
+    private var firstName: String {
+        patient.name.components(separatedBy: " ").first ?? patient.name
+    }
+    
+    var body: some View {
+        HStack(spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Hi, \(firstName)")
+                    .font(.headline)
+                Text("Focus: \(patient.focusArea)")
+                    .font(.subheadline)
+                    .opacity(0.9)
+                Text(total > 0 && done == total ? "All done for today!" : "\(done) of \(total) exercises done")
+                    .font(.subheadline.weight(.semibold))
+            }
+            
+            Spacer()
+            
+            ZStack {
+                Circle()
+                    .stroke(.white.opacity(0.3), lineWidth: 10)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(.white, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(Int(progress * 100))%")
+                    .font(.headline)
+            }
+            .frame(width: 80, height: 80)
+        }
+        .foregroundStyle(.white)
+        .padding(20)
+        .background(Theme.gradient)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 }
 
@@ -84,17 +140,22 @@ struct ExerciseCheckRow: View {
                         .font(.headline)
                         .strikethrough(exercise.isDoneToday)
                     Text(exercise.prescription)
-                        .font(.title2)
+                        .foregroundStyle(.secondary)
                     if let note = exercise.therapistNote {
                         Text(note)
                             .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                Spacer()
             }
+            .cardStyle()
+            .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
     }
 }
+
 
 #Preview {
     TodayView()

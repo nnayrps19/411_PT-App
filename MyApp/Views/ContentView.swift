@@ -24,6 +24,7 @@ struct ContentView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape")}
         }
         .preferredColorScheme(appearance.colorScheme)
+        .tint(Theme.primary)
         
         .task {
             if patients.isEmpty {
