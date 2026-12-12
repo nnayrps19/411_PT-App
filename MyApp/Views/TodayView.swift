@@ -11,27 +11,36 @@ import SwiftData
 struct TodayView: View {
     @Query(sort: \Patient.name) private var patients: [Patient]
     @State private var selectedPatient: Patient?
+    @AppStorage("role") private var role: UserRole = .therapist
+    @AppStorage("patientName") private var patientName = ""
+    
+    private var activePatient: Patient? {
+        role == .patient ? patients.first { $0.name == patientName } : selectedPatient
+    }
     
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     // Patient picker card
-                    HStack {
-                        Label("Patient", systemImage: "person.fill")
-                            .font(.headline)
-                        Spacer()
-                        Picker("Patient", selection: $selectedPatient) {
-                            Text("Select a Patient").tag(nil as Patient?)
-                            ForEach(patients) { patient in
-                                Text(patient.name).tag(patient as Patient?)
+                    if role == .therapist{
+                        HStack {
+                            Label("Patient", systemImage: "person.fill")
+                                .font(.headline)
+                            Spacer()
+                            Picker("Patient", selection: $selectedPatient) {
+                                Text("Select a Patient").tag(nil as Patient?)
+                                ForEach(patients) { patient in
+                                    Text(patient.name).tag(patient as Patient?)
+                                }
                             }
+                            .pickerStyle(.menu)
                         }
-                        .pickerStyle(.menu)
+                        .cardStyle()
                     }
-                    .cardStyle()
                     
-                    if let selectedPatient {
+                    
+                    if let selectedPatient = activePatient {
                         let total = selectedPatient.assignedExercises.count
                         
                         ProgressHeader(patient: selectedPatient,

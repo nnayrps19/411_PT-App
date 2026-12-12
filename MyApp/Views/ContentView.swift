@@ -8,20 +8,33 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var patients: [Patient]
     @AppStorage("appearance") private var appearance: AppearanceMode = .system
+    @AppStorage("isSignedIn") private var isSignedIn = false
+    @AppStorage("role") private var role : UserRole = .therapist
     
     var body: some View{
-        TabView {
-            TodayView()
-                .tabItem { Label("Today", systemImage: "sun.max")}
-            
-            ScheduleView()
-                .tabItem { Label("Schedule", systemImage: "calendar")}
-            
-            ExerciseLibraryView()
-                .tabItem{ Label("Exercise Library", systemImage: "figure.run")}
-            
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape")}
+        Group{
+            if !isSignedIn {
+                WelcomeView()
+            }else {
+                TabView {
+                    TodayView()
+                        .tabItem { Label("Today", systemImage: "sun.max")}
+                    
+                    if role == .therapist {
+                        
+                        ScheduleView()
+                            .tabItem { Label("Schedule", systemImage: "calendar")}
+                        
+                        ExerciseLibraryView()
+                            .tabItem{ Label("Exercise Library", systemImage: "figure.run")}
+                        
+                    }
+                    
+                    
+                    SettingsView()
+                        .tabItem { Label("Settings", systemImage: "gearshape")}
+                }
+            }
         }
         .preferredColorScheme(appearance.colorScheme)
         .tint(Theme.primary)
@@ -46,6 +59,7 @@ struct ContentView: View {
         }
     }
 }
+
 
 #Preview {
     ContentView()
