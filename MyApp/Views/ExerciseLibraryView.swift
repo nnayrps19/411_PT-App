@@ -14,17 +14,29 @@ struct ExerciseLibraryView: View {
     @State private var isLoading = false
     @State private var errorMessage: String? = nil
     
+    private let quickSearches = ["Shoulder", "Knee", "Stretch", "Back"]
+    
     var body: some View{
         NavigationStack{
             List(exercises) { exercise in
                 NavigationLink {
                     ExerciseDetailView(exercise: exercise)
                 } label: {
-                    VStack(alignment: .leading){
-                        Text(exercise.englishName)
-                            .font(.headline)
-                        Text(exercise.category.name)
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        Image(systemName: exercise.category.icon)
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .frame(width:44, height: 44)
+                            .background(Theme.gradient)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(exercise.englishName)
+                                .font(.headline)
+                            Text(exercise.category.name)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
@@ -44,8 +56,20 @@ struct ExerciseLibraryView: View {
                                            systemImage: "wifi.exclamationmark",
                                            description: Text(errorMessage))
                 }else if exercises.isEmpty {
-                    ContentUnavailableView("Search for an exercise",
-                                           systemImage: "magnifyingglass")
+                    VStack(spacing: 16) {
+                        ContentUnavailableView("Search for an exercise",
+                                               systemImage: "magnifyingglass",
+                                               description: Text("Or try a common search"))
+                        HStack {
+                            ForEach(quickSearches, id: \.self) { term in
+                                Button(term) {
+                                    searchExercise = term
+                                    Task {await search() }
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
                 }
             }
         }

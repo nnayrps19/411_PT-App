@@ -44,4 +44,18 @@ struct WgerTranslation : Codable {
     let descriptionSource : String
 }
 
-
+extension WgerCategory {
+    var icon: String {
+        switch name {
+        case "Abs":         return "figure.core.training"
+        case "Arms":        return "dumbbell.fill"
+        case "Back":        return "figure.rower"
+        case "Calves":      return "figure.step.training"
+        case "Cardio":      return "heart.fill"
+        case "Chest":       return "figure.strengthtraining.traditional"
+        case "Legs":        return "figure.walk"
+        case "Shoulders":   return "figure.arms.open"
+        default:            return "figure.strengthtraining.traditional"
+        }
+    }
+}

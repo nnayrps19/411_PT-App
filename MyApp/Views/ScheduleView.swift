@@ -19,10 +19,7 @@ struct ScheduleView: View {
             List {
                 ForEach(appointments) {appointment in
                     VStack(alignment: .leading){
-                        Text(appointment.date.formatted(date: .abbreviated, time: .shortened))
-                            .font(.headline)
-                        Text(appointment.patient?.name ?? "No Patient")
-                            .foregroundStyle(.secondary)
+                        AppointmentCard(appointment: appointment)
                     }
                 }
                 .onDelete(perform: deleteAppointments)
@@ -45,7 +42,40 @@ struct ScheduleView: View {
     }
 }
 
-
+struct AppointmentCard: View {
+    let appointment: Appointment
+    
+    var body: some View {
+        //Date badge
+        VStack(spacing: 2) {
+            Text(appointment.date.formatted(.dateTime.month(.abbreviated)))
+                .font(.caption.bold())
+                .textCase(.uppercase)
+            Text(appointment.date.formatted(.dateTime.day()))
+                .font(.title2.bold())
+        }
+        .foregroundStyle(.white)
+        .frame(width: 56, height: 56)
+        .background(Theme.gradient)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        
+        VStack(alignment: .leading, spacing: 4) {
+            Text(appointment.patient?.name ?? "No Patient")
+                .font(.headline)
+            Label("\(appointment.date.formatted(date: .omitted, time: .shortened)) · \(appointment.durationMinutes) min",
+                  systemImage: "clock")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            if let notes = appointment.notes {
+                Text(notes)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                }
+            }
+        .padding(.vertical, 4)
+        }
+}
 
 #Preview {
     ScheduleView()

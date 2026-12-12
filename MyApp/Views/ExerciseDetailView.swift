@@ -14,12 +14,42 @@ struct ExerciseDetailView: View {
     
     var body: some View {
         List {
-            Section("Category") {
-                Text(exercise.category.name)
+            Section {
+                VStack(spacing: 12) {
+                    Image(systemName: exercise.category.icon)
+                        .font(.system(size: 44))
+                        .foregroundStyle(.white)
+                        .frame(width: 96, height: 96)
+                        .background(Theme.gradient)
+                        .clipShape(Circle())
+                    Text(exercise.englishName)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                    Text(exercise.category.name)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
             }
             Section("Muscles worked") {
-                ForEach(exercise.muscles){muscle in
-                    Text(muscle.nameEn.isEmpty ? muscle.name : muscle.nameEn)
+                if exercise.muscles.isEmpty {
+                    Text("Not listed")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(exercise.muscles) { muscle in
+                                Text(muscle.nameEn.isEmpty ? muscle.name : muscle.nameEn)
+                                    .font(.subheadline.weight(.medium))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(Theme.primary.opacity(0.15))
+                                    .foregroundStyle(Theme.primary)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
                 }
             }
             Section("Instructions"){
@@ -27,6 +57,7 @@ struct ExerciseDetailView: View {
             }
         }
         .navigationTitle(exercise.englishName)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("Assign") {
                 showingAssign = true
