@@ -33,7 +33,7 @@ struct WelcomeView: View {
                     .font(.largeTitle.bold())
                     .foregroundStyle(.white)
                 
-                Text("Your hoem program, between visits.")
+                Text("Your home program, between visits.")
                     .foregroundStyle(.white.opacity(0.9))
                 
                 Spacer()
